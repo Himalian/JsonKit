@@ -5,22 +5,17 @@ import mcpplibs.cmdline;
 import nlohmann.json;
 using namespace mcpplibs;
 
-std::string getFileContext(const std::string &file_path) {
-    std::ifstream file(file_path);
-    if (!file.is_open()) {
+void action(const cmdline::ParsedArgs &p) {
+    std::string file_path = p.positional(0);
+    std::ifstream i_file(file_path);
+    if (!i_file.is_open()) {
         throw std::runtime_error("Failed to open file: " + file_path);
     }
 
-    std::ostringstream ss;
-    ss << file.rdbuf();
-    return ss.str();
-}
+    auto parsed_json = nlohmann::json::parse(file_path);
 
-void action(const cmdline::ParsedArgs &p) {
-    std::string file_path = p.positional(0);
     std::println("Input file: {}", file_path);
-    std::println("{}",
-                 nlohmann::json::parse(getFileContext(file_path)).dump(2));
+    std::println("{}", parsed_json.dump(2));
 }
 namespace jsonkit::cli {
 int run(int argc, char *argv[]) {
