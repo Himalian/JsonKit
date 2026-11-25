@@ -1,0 +1,7 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+AlignOperands: false
+ContinuationIndentWidth: 2
+LambdaBodyIndentation: OuterScope
+BreakBeforeBinaryOperators: NonAssignment
+PenaltyBreakAssignment: 1
