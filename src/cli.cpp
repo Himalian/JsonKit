@@ -1,5 +1,7 @@
 module;
 module jsonkit;
+import :output;
+
 import std;
 import mcpplibs.cmdline;
 import nlohmann.json;
@@ -12,10 +14,12 @@ void action(const cmdline::ParsedArgs &p) {
         throw std::runtime_error("Failed to open file: " + file_path);
     }
 
-    auto parsed_json = nlohmann::json::parse(file_path);
+    auto parsed_json = nlohmann::json::parse(i_file);
 
     std::println("Input file: {}", file_path);
-    std::println("{}", parsed_json.dump(2));
+	jsonkit::output::print(parsed_json);
+
+    // std::println("{}", parsed_json.dump(2));
 }
 namespace jsonkit::cli {
 int run(int argc, char *argv[]) {
