@@ -1,0 +1,14 @@
+{
+	"mcpServers": {
+		"lldb": {
+			"command": "uvx",
+			"args": [
+				"lldb-mcp-server"
+			],
+			"env": {
+				"LLDB_MCP_ALLOW_LAUNCH": "1",
+				"LLDB_MCP_ALLOW_ATTACH": "1"
+			}
+		}
+	}
+}
