@@ -11,12 +11,12 @@
 //   String ("Hello")
 module;
 
-module jsonkit:output;
+module jsonkit:inspect;
 
 import nlohmann.json;
 import std;
 
-namespace jsonkit::output {
+namespace jsonkit::inspect {
 
 struct FormatOptions {
     std::size_t max_depth = 1;
@@ -129,4 +129,4 @@ void print(const nlohmann::json &json, FormatOptions options = {}) {
     std::println("{}", format(json, options));
 }
 
-} // namespace jsonkit::output
+} // namespace jsonkit::inspect

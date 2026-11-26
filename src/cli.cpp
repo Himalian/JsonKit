@@ -1,6 +1,6 @@
 module;
 module jsonkit;
-import :output;
+import :inspect;
 
 import std;
 import mcpplibs.cmdline;
@@ -10,7 +10,7 @@ using namespace mcpplibs;
 void action(const cmdline::ParsedArgs &p) {
     std::string file_path = p.positional(0);
 
-    jsonkit::output::FormatOptions options;
+    jsonkit::inspect::FormatOptions options;
     if (auto depth = p.value_as<std::size_t>("depth")) {
         options.max_depth = *depth;
     }
@@ -22,7 +22,7 @@ void action(const cmdline::ParsedArgs &p) {
     auto parsed_json = nlohmann::json::parse(i_file);
 
     std::println("Input file: {}", file_path);
-    jsonkit::output::print(parsed_json, options);
+    jsonkit::inspect::print(parsed_json, options);
 }
 namespace jsonkit::cli {
 int run(int argc, char *argv[]) {
