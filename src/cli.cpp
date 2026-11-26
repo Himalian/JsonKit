@@ -23,8 +23,6 @@ void action(const cmdline::ParsedArgs &p) {
 
     std::println("Input file: {}", file_path);
     jsonkit::output::print(parsed_json, options);
-
-    // std::println("{}", parsed_json.dump(2));
 }
 namespace jsonkit::cli {
 int run(int argc, char *argv[]) {
