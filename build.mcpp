@@ -1,0 +1,10 @@
+// build.mcpp
+import std;
+import mcpp;
+import mcpp.deps.vcpkg;
+
+int main() {
+    mcpp::deps::vcpkg::options o;
+    o.libraries = {};
+    return mcpp::deps::vcpkg::use(o) ? 0 : 1;
+}

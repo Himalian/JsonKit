@@ -5,6 +5,12 @@
 # file must not change depending on which command ran last.
 version = 2
 
+[package."mcpp.plugins"]
+namespace = "mcpp"
+version = "0.19.0"
+source  = "index+mcpp@0.19.0"
+hash    = "fnv1a:0d7f3a458ff7b6c3"
+
 [package."cmdline"]
 namespace = "mcpplibs"
 version = "0.0.5"
