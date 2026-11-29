@@ -2,3 +2,4 @@ target/
 .mcpp/
 compile_commands.json
 /logs
+/vcpkg_installed/x64-linux
