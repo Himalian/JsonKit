@@ -10,9 +10,18 @@ using namespace mcpplibs;
 void action(const cmdline::ParsedArgs &p) {
     std::string file_path = p.positional(0);
 
-    jsonkit::inspect::FormatOptions options;
-    if (auto depth = p.value_as<std::size_t>("depth")) {
-        options.max_depth = *depth;
+    auto depth = p.value_as<std::size_t>("depth");
+    auto max_keys = p.value_as<std::size_t>("max-keys");
+    auto indent_width = p.value_as<std::size_t>("indent-width");
+    jsonkit::inspect::FormatOptions options{};
+    if (max_keys) {
+        options.max_preview_keys = *max_keys;
+    }
+    if (depth) {
+        options.max_preview_keys = *max_keys;
+    }
+    if (indent_width) {
+        options.indent_width = *indent_width;
     }
     std::ifstream i_file(file_path);
     if (!i_file.is_open()) {
@@ -39,6 +48,17 @@ int run(int argc, char *argv[]) {
       .value_name("number")
       .value_type<std::size_t>()
       .description("json parse depth");
+
+    app.option("max-keys")
+      .value_name("number")
+      .value_type<std::size_t>()
+      .description("max preview keys");
+
+    app.option("indent-width")
+      .short_name('w')
+      .value_name("number")
+      .value_type<std::size_t>()
+      .description("indent width");
 
     return app.run(argc, argv);
 }
