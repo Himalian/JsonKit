@@ -18,7 +18,7 @@ void action(const cmdline::ParsedArgs &p) {
         options.max_preview_keys = *max_keys;
     }
     if (depth) {
-        options.max_preview_keys = *max_keys;
+        options.max_depth = *depth;
     }
     if (indent_width) {
         options.indent_width = *indent_width;
@@ -37,28 +37,28 @@ namespace jsonkit::cli {
 int run(int argc, char *argv[]) {
     auto app = cmdline::App("jk")
                  .version("0.0.1")
-                 .description("Json Kit")
+                 .description("A json inspector")
                  .arg("file")
                  .required()
-                 .help("input json file")
+                 .help("Input JSON file")
                  .action([](const cmdline::ParsedArgs &p) { action(p); });
 
     app.option("depth")
       .short_name('d')
-      .value_name("number")
+      .value_name("N")
       .value_type<std::size_t>()
-      .description("json parse depth");
+      .help("Maximum nesting depth to expand (default: 1)");
 
     app.option("max-keys")
-      .value_name("number")
+      .value_name("N")
       .value_type<std::size_t>()
-      .description("max preview keys");
+      .help("Maximum keys/items to display per container (default: 4)");
 
     app.option("indent-width")
       .short_name('w')
-      .value_name("number")
+      .value_name("N")
       .value_type<std::size_t>()
-      .description("indent width");
+      .help("Spaces per indentation level (default: 2)");
 
     return app.run(argc, argv);
 }
