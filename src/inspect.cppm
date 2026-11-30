@@ -21,7 +21,7 @@ namespace jsonkit::inspect {
 struct FormatOptions {
     std::size_t max_depth = 1;
     std::size_t indent_width = 2;
-    std::size_t max_preview_keys = 4;
+    std::size_t max_items = 4;
 };
 
 namespace {
@@ -64,7 +64,7 @@ std::string format_primitive(const nlohmann::json &val) {
 ///
 /// Used when a container is empty or has reached `opts.max_depth`:
 /// - Empty objects render as `Object {}`; non-empty objects preview up to
-///   `opts.max_preview_keys` keys (`Object { k1, k2, ... (+N more) }`).
+///   `opts.max_items` keys (`Object { k1, k2, ... (+N more) }`).
 /// - Arrays render as `Array [N items]`.
 /// - Primitives delegate to `format_primitive`.
 ///
@@ -75,7 +75,7 @@ std::string format_primitive(const nlohmann::json &val) {
 /// @examples
 /// - `{}` -> `Object {}`
 /// - `{"a": 1, "b": 2}` -> `Object { a, b }`
-/// - `{"k1": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5}` (max_preview_keys = 4)
+/// - `{"k1": 1, "k2": 2, "k3": 3, "k4": 4, "k5": 5}` (max_items = 4)
 ///   -> `Object { k1, k2, k3, k4, ... (+1 more) }`
 /// - `[1, 2, 3]` -> `Array [3 items]`
 /// - `[]` -> `Array [0 items]`
@@ -89,7 +89,7 @@ std::string format_summary(const nlohmann::json &val,
         std::string keys;
         std::size_t count = 0;
         for (const auto &item : val.items()) {
-            if (count >= opts.max_preview_keys) {
+            if (count >= opts.max_items) {
                 break;
             }
             if (count > 0) {
@@ -99,9 +99,9 @@ std::string format_summary(const nlohmann::json &val,
             ++count;
         }
 
-        if (val.size() > opts.max_preview_keys) {
-            keys += std::format(", ... (+{} more)",
-                                val.size() - opts.max_preview_keys);
+        if (val.size() > opts.max_items) {
+            keys +=
+              std::format(", ... (+{} more)", val.size() - opts.max_items);
         }
         return std::format("Object {{ {} }}", keys);
     }
@@ -168,7 +168,7 @@ void format_node(const nlohmann::json &node, std::size_t current_depth,
 
     // format arrays
     out += std::format("Array [{} items] [\n", node.size());
-    const std::size_t limit = std::min(node.size(), opts.max_preview_keys);
+    const std::size_t limit = std::min(node.size(), opts.max_items);
     for (std::size_t i = 0; i < limit; ++i) {
         append_indent(out, current_depth + 1, opts.indent_width);
         out += std::format("[{}]: ", i);
@@ -191,7 +191,7 @@ void format_node(const nlohmann::json &node, std::size_t current_depth,
 /// Recursively expands objects and arrays up to `options.max_depth` levels,
 /// indenting each level by `options.indent_width` spaces. Containers at or
 /// beyond `options.max_depth` (as well as empty containers) are collapsed into
-/// a single-line summary, showing up to `options.max_preview_keys` keys for
+/// a single-line summary, showing up to `options.max_items` keys for
 /// objects.
 ///
 /// @param json The root JSON value to format.

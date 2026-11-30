@@ -13,7 +13,7 @@
 				"${workspaceFolder}/compile_commands.json",
 				"-d",
 				"2",
-				"--max-keys",
+				"--max-items",
 				"4",
 				"--indent-width",
 				"5"

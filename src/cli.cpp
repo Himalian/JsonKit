@@ -11,11 +11,11 @@ void action(const cmdline::ParsedArgs &p) {
     std::string file_path = p.positional(0);
 
     auto depth = p.value_as<std::size_t>("depth");
-    auto max_keys = p.value_as<std::size_t>("max-keys");
+    auto max_items = p.value_as<std::size_t>("max-items");
     auto indent_width = p.value_as<std::size_t>("indent-width");
     jsonkit::inspect::FormatOptions options{};
-    if (max_keys) {
-        options.max_preview_keys = *max_keys;
+    if (max_items) {
+        options.max_items = *max_items;
     }
     if (depth) {
         options.max_depth = *depth;
@@ -49,7 +49,7 @@ int run(int argc, char *argv[]) {
       .value_type<std::size_t>()
       .help("Maximum nesting depth to expand (default: 1)");
 
-    app.option("max-keys")
+    app.option("max-items")
       .value_name("N")
       .value_type<std::size_t>()
       .help("Maximum keys/items to display per container (default: 4)");
