@@ -5,26 +5,9 @@ import :inspect;
 import std;
 import mcpplibs.cmdline;
 import nlohmann.json;
-using namespace mcpplibs;
 
-/// Reads raw JSON text from a file path or falls back to standard input.
-std::string read_raw_input(std::optional<std::string_view> file_path) {
-    if (file_path && !file_path->empty() && *file_path != "-") {
-        std::ifstream f_stream{std::filesystem::path(*file_path)};
-        if (!f_stream.is_open()) {
-            throw std::runtime_error(std::format(
-              "failed to open file: {}",
-              std::filesystem::absolute(std::filesystem::path(*file_path))));
-        }
-        std::ostringstream out;
-        out << f_stream.rdbuf();
-        return out.str();
-    }
-    // fallback to stdin
-    std::ostringstream out;
-    out << std::cin.rdbuf();
-    return out.str();
-}
+import :utils;
+using namespace mcpplibs;
 
 void action(const cmdline::ParsedArgs &p) {
     auto depth = p.value_as<std::size_t>("depth");
@@ -44,7 +27,7 @@ void action(const cmdline::ParsedArgs &p) {
     std::string file_path =
       std::string{p.value("file").value_or(p.positional_or(0, "-"))};
 
-    std::string input_json = read_raw_input(file_path);
+    std::string input_json = jsonkit::utils::read_raw_input(file_path);
 
     auto parsed_json = nlohmann::json::parse(input_json);
 
