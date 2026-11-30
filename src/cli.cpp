@@ -7,9 +7,26 @@ import mcpplibs.cmdline;
 import nlohmann.json;
 using namespace mcpplibs;
 
-void action(const cmdline::ParsedArgs &p) {
-    std::string file_path = p.positional(0);
+/// Reads raw JSON text from a file path or falls back to standard input.
+std::string read_raw_input(std::optional<std::string_view> file_path) {
+    if (file_path && !file_path->empty() && *file_path != "-") {
+        std::ifstream f_stream{std::filesystem::path(*file_path)};
+        if (!f_stream.is_open()) {
+            throw std::runtime_error(std::format(
+              "failed to open file: {}",
+              std::filesystem::absolute(std::filesystem::path(*file_path))
+                .string()));
+        }
+        std::ostringstream out;
+        out << f_stream.rdbuf();
+        return out.str();
+    }
+    std::ostringstream out;
+    out << std::cin.rdbuf();
+    return out.str();
+}
 
+void action(const cmdline::ParsedArgs &p) {
     auto depth = p.value_as<std::size_t>("depth");
     auto max_items = p.value_as<std::size_t>("max-items");
     auto indent_width = p.value_as<std::size_t>("indent-width");
@@ -23,14 +40,17 @@ void action(const cmdline::ParsedArgs &p) {
     if (indent_width) {
         options.indent_width = *indent_width;
     }
-    std::ifstream i_file(file_path);
-    if (!i_file.is_open()) {
-        throw std::runtime_error("Failed to open file: " + file_path);
+
+    std::string file_path =
+      std::string{p.value("file").value_or(p.positional_or(0, "-"))};
+
+    std::string input_json = read_raw_input(file_path);
+
+    auto parsed_json = nlohmann::json::parse(input_json);
+
+    if (file_path != "-") {
+        std::println("Input file: {}", file_path);
     }
-
-    auto parsed_json = nlohmann::json::parse(i_file);
-
-    std::println("Input file: {}", file_path);
     jsonkit::inspect::print(parsed_json, options);
 }
 namespace jsonkit::cli {
@@ -38,10 +58,8 @@ int run(int argc, char *argv[]) {
     auto app = cmdline::App("jk")
                  .version("0.0.1")
                  .description("A json inspector")
-                 .arg("file")
-                 .required()
-                 .help("Input JSON file")
                  .action([](const cmdline::ParsedArgs &p) { action(p); });
+    app.arg("file").help("Input JSON file (defaults to stdin)");
 
     app.option("depth")
       .short_name('d')
@@ -59,6 +77,9 @@ int run(int argc, char *argv[]) {
       .value_name("N")
       .value_type<std::size_t>()
       .help("Spaces per indentation level (default: 2)");
+
+    app.option("file").short_name('f').value_name("PATH").takes_value().help(
+      "Input JSON file path (use '-' or omit for stdin)");
 
     return app.run(argc, argv);
 }
