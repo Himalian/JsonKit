@@ -25,6 +25,16 @@ int run(int argc, char *argv[]) {
         .action([](const cmdline::ParsedArgs &p) { root_cmd_action(p); });
 
     (void)app.subcommand(jsonkit::cli::inspect_subcommand());
-    return app.run(argc, argv);
+
+    auto result = app.parse(argc, argv);
+
+    if (!result && !result.error().is_error()) {
+        return 0;
+    }
+    if (result && result->has_subcommand()) {
+        return app.run(argc, argv);
+    }
+    // if no subcommands specified, run inspect by default.
+    return jsonkit::cli::inspect_subcommand().run(argc, argv);
 }
 } // namespace jsonkit::cli
