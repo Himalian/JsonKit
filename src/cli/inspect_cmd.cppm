@@ -1,15 +1,16 @@
 module;
 
-module jsonkit;
+module jsonkit:inspect_cmd;
 import :inspect;
 import std;
 import mcpplibs.cmdline;
+import nlohmann.json;
 
 import :utils;
 using namespace mcpplibs::cmdline;
 
 namespace jsonkit::cli {
-void inspect_cmd(const ParsedArgs &p) {
+void inspect_cmd_action(const ParsedArgs &p) {
     auto depth = p.value_as<std::size_t>("depth");
     auto max_items = p.value_as<std::size_t>("max-items");
     auto indent_width = p.value_as<std::size_t>("indent-width");
@@ -35,5 +36,25 @@ void inspect_cmd(const ParsedArgs &p) {
         std::println("Input file: {}", file_path);
     }
     jsonkit::inspect::print(parsed_json, options);
+}
+
+mcpplibs::cmdline::App inspect_subcommand() {
+    auto app = mcpplibs::cmdline::App("inspect");
+
+    app.option("max-items")
+      .help("max items to show")
+      .value_name("number")
+      .value_type<std::size_t>();
+    app.option("depth")
+      .short_name('d')
+      .help("depth of json")
+      .value_name("number")
+      .value_type<std::size_t>();
+
+    app.option("indent-width").value_name("number").value_type<std::size_t>();
+
+    (void)app.action(
+      [](const mcpplibs::cmdline::ParsedArgs &p) { inspect_cmd_action(p); });
+    return app;
 }
 } // namespace jsonkit::cli
