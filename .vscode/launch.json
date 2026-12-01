@@ -5,21 +5,13 @@
 	"version": "0.2.0",
 	"configurations": [
 		{
-			"name": "Debug JsonKit",
-			"type": "lldb",
+			"type": "mcpp",
 			"request": "launch",
-			"program": "${workspaceFolder}/target/x86_64-linux-gnu/b7ce95790973829c/bin/JsonKit",
+			"name": "mcpp: debug",
 			"args": [
+				"inspect",
 				"${workspaceFolder}/compile_commands.json",
-				"-d",
-				"2",
-				"--max-items",
-				"4",
-				"--indent-width",
-				"5"
-			],
-			"cwd": "${workspaceFolder}",
-			"preLaunchTask": "mcpp build"
+			]
 		}
 	]
 }
