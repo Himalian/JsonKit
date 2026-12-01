@@ -7,15 +7,33 @@ version = 2
 
 [package."mcpp.plugins"]
 namespace = "mcpp"
-version = "0.19.0"
-source  = "index+mcpp@0.19.0"
-hash    = "fnv1a:0d7f3a458ff7b6c3"
+version = "0.27.0"
+source  = "index+mcpp@0.27.0"
+hash    = "fnv1a:9cc7263cc348acca"
 
 [package."cmdline"]
 namespace = "mcpplibs"
 version = "0.0.5"
 source  = "index+mcpplibs@0.0.5"
 hash    = "fnv1a:f5015cdab7dc32ee"
+
+[package."openkal"]
+namespace = "mcpplibs"
+version = "0.26.0"
+source  = "index+mcpplibs@0.26.0"
+hash    = "fnv1a:5ff41f0772150d19"
+
+[package."openkal-linux"]
+namespace = "mcpplibs"
+version = "0.27.2"
+source  = "index+mcpplibs@0.27.2"
+hash    = "fnv1a:46947a3324a908e5"
+
+[package."os"]
+namespace = "mcpplibs"
+version = "0.4.5"
+source  = "index+mcpplibs@0.4.5"
+hash    = "fnv1a:1f6e11a858876b78"
 
 [package."nlohmann.json"]
 namespace = "nlohmann"
