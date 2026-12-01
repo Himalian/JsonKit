@@ -8,19 +8,24 @@ namespace jsonkit::utils {
 /// Reads raw JSON text from a file path or falls back to standard input.
 std::string read_raw_input(std::optional<std::string_view> file_path) {
     if (file_path && !file_path->empty() && *file_path != "-") {
-        std::ifstream f_stream{std::filesystem::path(*file_path)};
+        const auto path = std::filesystem::path(*file_path);
+        std::ifstream f_stream{path, std::ios::binary};
         if (!f_stream.is_open()) {
             throw std::runtime_error(std::format(
-              "failed to open file: {}",
-              std::filesystem::absolute(std::filesystem::path(*file_path))));
+              "failed to open file: {}", std::filesystem::absolute(path)));
         }
-        std::ostringstream out;
-        out << f_stream.rdbuf();
-        return out.str();
+        const std::size_t size = std::filesystem::file_size(path);
+        std::string out;
+        out.resize_and_overwrite(
+          size, [&](char *buf, std::size_t buf_size) -> std::size_t {
+            f_stream.read(buf, static_cast<std::streamsize>(buf_size));
+            return static_cast<std::size_t>(f_stream.gcount());
+        });
+        return out;
     }
     // fallback to stdin
     std::ostringstream out;
     out << std::cin.rdbuf();
-    return out.str();
+    return std::move(out).str();
 }
 } // namespace jsonkit::utils
