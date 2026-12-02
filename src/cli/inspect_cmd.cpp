@@ -1,6 +1,6 @@
 module;
 
-module jsonkit:inspect_cmd;
+module jsonkit;
 import :inspect;
 import std;
 import mcpplibs.cmdline;
@@ -10,6 +10,7 @@ import :utils;
 using namespace mcpplibs::cmdline;
 
 namespace jsonkit::cli {
+namespace {
 void inspect_cmd_action(const ParsedArgs &p) {
     auto depth = p.value_as<std::size_t>("depth");
     auto max_items = p.value_as<std::size_t>("max-items");
@@ -37,6 +38,7 @@ void inspect_cmd_action(const ParsedArgs &p) {
     }
     jsonkit::inspect::print(parsed_json, options);
 }
+} // namespace
 
 mcpplibs::cmdline::App inspect_subcommand() {
     auto app = mcpplibs::cmdline::App("inspect");
