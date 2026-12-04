@@ -5,6 +5,10 @@
 # file must not change depending on which command ran last.
 version = 2
 
+[target."x86_64-linux-gnu"]
+identity = "x86_64-linux-gnu"
+provider = "glibc"
+
 [package."mcpp.plugins"]
 namespace = "mcpp"
 version = "0.27.0"
