@@ -4,3 +4,4 @@ compile_commands.json
 /logs
 /vcpkg_installed/x64-linux
 /vcpkg_installed/x64-linux-mcpp-e2c2b044
+/vcpkg_installed
