@@ -23,8 +23,9 @@ int run(int argc, char *argv[]) {
         .description("A json inspector")
         .action([](const cmdline::ParsedArgs &p) { root_cmd_action(p); });
 
-    (void)app.subcommand(jsonkit::cli::inspect_subcommand());
-	(void)app.subcommand(jsonkit::cli::get_cmd());
+    (void)app.subcommand(jsonkit::cli::inspect_subcommand())
+      .subcommand(jsonkit::cli::get_cmd())
+      .subcommand(jsonkit::cli::compress_subcommand());
 
     auto result = app.parse(argc, argv);
 

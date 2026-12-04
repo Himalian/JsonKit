@@ -9,6 +9,8 @@ int run(int argc, char *argv[]);
 }
 
 namespace jsonkit::cli {
-mcpplibs::cmdline::App inspect_subcommand();
-mcpplibs::cmdline::App get_cmd();
+using namespace mcpplibs::cmdline;
+App inspect_subcommand();
+App get_cmd();
+App compress_subcommand();
 } // namespace jsonkit::cli
