@@ -2,9 +2,23 @@
 import std;
 import mcpp;
 import mcpp.deps.vcpkg;
+import mcpp.plugins.fs;
 
 int main() {
+    const auto triplet_dir = std::filesystem::path(mcpp::out_dir()) / "triplets";
+    // Work around foonathan-lexy@2025.5.0 -Werror failure on LLVM 23 libc++ macros.
+    mcpp::plugins::fs::write_if_changed(
+      triplet_dir / "x64-linux-jk.cmake",
+      "set(VCPKG_TARGET_ARCHITECTURE x64)\n"
+      "set(VCPKG_CRT_LINKAGE dynamic)\n"
+      "set(VCPKG_LIBRARY_LINKAGE static)\n"
+      "set(VCPKG_CMAKE_SYSTEM_NAME Linux)\n"
+      "set(VCPKG_C_FLAGS \"\")\n"
+      "set(VCPKG_CXX_FLAGS \"-Wno-pragma-clang-attribute\")\n");
+
     mcpp::deps::vcpkg::options o;
+    o.triplet = "x64-linux-jk";
+    o.overlay_triplets = {triplet_dir.string()};
     o.libraries = {};
     return mcpp::deps::vcpkg::use(o) ? 0 : 1;
 }
