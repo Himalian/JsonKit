@@ -11,8 +11,9 @@ std::string read_raw_input(std::optional<std::string_view> file_path) {
         const auto path = std::filesystem::path(*file_path);
         std::ifstream f_stream{path, std::ios::binary};
         if (!f_stream.is_open()) {
-            throw std::runtime_error(std::format(
-              "failed to open file: {}", std::filesystem::absolute(path)));
+            throw std::runtime_error(
+              std::format("failed to open file: {}",
+                          std::filesystem::absolute(path).string()));
         }
         const std::size_t size = std::filesystem::file_size(path);
         std::string out;
