@@ -9,39 +9,49 @@ version = 2
 identity = "x86_64-linux-gnu"
 provider = "glibc"
 
+[target."x86_64-windows-gnu"]
+identity = "x86_64-windows-gnu"
+provider = "mingw"
+
 [package."mcpp.plugins"]
 namespace = "mcpp"
 version = "0.27.0"
 source  = "index+mcpp@0.27.0"
 hash    = "fnv1a:9cc7263cc348acca"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
 [package."cmdline"]
 namespace = "mcpplibs"
 version = "0.0.5"
 source  = "index+mcpplibs@0.0.5"
 hash    = "fnv1a:f5015cdab7dc32ee"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
 [package."openkal"]
 namespace = "mcpplibs"
 version = "0.26.0"
 source  = "index+mcpplibs@0.26.0"
 hash    = "fnv1a:5ff41f0772150d19"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
 [package."openkal-linux"]
 namespace = "mcpplibs"
 version = "0.27.2"
 source  = "index+mcpplibs@0.27.2"
 hash    = "fnv1a:46947a3324a908e5"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
 [package."os"]
 namespace = "mcpplibs"
 version = "0.4.5"
 source  = "index+mcpplibs@0.4.5"
 hash    = "fnv1a:1f6e11a858876b78"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
 [package."nlohmann.json"]
 namespace = "nlohmann"
 version = "3.12.0"
 source  = "index+nlohmann@3.12.0"
 hash    = "fnv1a:65af05f998b1b9d7"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
