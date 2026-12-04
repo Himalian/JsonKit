@@ -4,23 +4,17 @@ export module jsonkit:query;
 import std;
 import jsonkit;
 
-namespace jsonkit::query::tokens {}
-namespace jsonkit::query::types {
+namespace jsonkit::query::rules {}
+export namespace jsonkit::query::types {
 struct IndexSegment {
     std::size_t index;
 };
 struct KeySegment {
-    std::string_view key;
+    std::string key;
 };
 using PathSegment = std::variant<IndexSegment, KeySegment>;
+using Query = std::vector<PathSegment>;
 
-struct Query {
-    std::vector<PathSegment> segments;
-    auto begin() const { return segments.begin(); }
-    auto end() const { return segments.end(); }
-    auto empty() const { return segments.empty(); }
-    auto is_empty() const { return segments.empty(); }
-};
 struct ParseError {
     std::string message;
     std::size_t offset;
