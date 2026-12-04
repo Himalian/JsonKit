@@ -7,7 +7,6 @@ import nlohmann.json;
 
 import :utils;
 import :cli;
-import :inspect_cmd;
 import :inspect;
 using namespace mcpplibs;
 
@@ -25,6 +24,7 @@ int run(int argc, char *argv[]) {
         .action([](const cmdline::ParsedArgs &p) { root_cmd_action(p); });
 
     (void)app.subcommand(jsonkit::cli::inspect_subcommand());
+	(void)app.subcommand(jsonkit::cli::get_cmd());
 
     auto result = app.parse(argc, argv);
 

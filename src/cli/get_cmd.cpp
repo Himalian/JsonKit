@@ -7,7 +7,7 @@ import mcpplibs.cmdline;
 import nlohmann.json;
 import :utils;
 import :cli;
-
+import :query;
 using namespace mcpplibs::cmdline;
 namespace jsonkit::cli {
 namespace {
@@ -22,9 +22,21 @@ void action(const ParsedArgs &p) {
 } // namespace
 App get_cmd() {
     auto app = App("get").description("get json node value");
-    (void)app.arg("file").help("input json file").required();
-    (void)app.arg("node").help("node expression").required();
-    (void)app.action([](const ParsedArgs &p) { action(p); });
+    // (void)app.arg("file").help("input json file").required();
+    (void)app.arg("node").help("node expression");
+    (void)app.action([](const ParsedArgs &p) {
+			using namespace jsonkit::query::types;
+        auto query = jsonkit::query::parse(p.positional_or(0, ".[1].args"));
+        jsonkit::query::types::Query res = query.value();
+        for (const auto seg : res) {
+			if(const auto* idx = std::get_if<IndexSegment>(&seg)){
+				std::println("{}",idx->index);
+			}
+			if(const auto* idx = std::get_if<KeySegment>(&seg)){
+				std::println("{}",idx->key);
+			}
+        }
+    });
     return app;
 }
 } // namespace jsonkit::cli
