@@ -1,12 +1,11 @@
-// CLI routing, default subcommand fallback, and error-handling tests.
-#include <cstdio>
-#include <unistd.h>
-
+// Cross-platform CLI routing, default subcommand fallback, and error-handling
+// tests.
 import std;
-import jsonkit;
 import mcpplibs.mtest;
+import mcpplibs.os.process;
 
 using namespace mcpplibs::mtest;
+namespace proc = mcpplibs::os::process;
 
 namespace {
 
@@ -16,69 +15,35 @@ struct CliResult {
     std::string err;
 };
 
-CliResult run_cli(std::initializer_list<std::string_view> user_args) {
-    std::vector<std::string> storage;
-    storage.reserve(user_args.size() + 1);
-    storage.emplace_back("jk");
+std::filesystem::path jk_binary() {
+    if (const char *env_bin = std::getenv("MCPP_BIN_JK");
+        env_bin != nullptr && *env_bin != '\0') {
+        return std::filesystem::path(env_bin);
+    }
+    throw std::runtime_error("MCPP_BIN_JK is not set in test environment");
+}
+
+CliResult run_cli(std::initializer_list<std::string_view> user_args,
+                  std::string_view stdin_data = {}) {
+    proc::spawn_options opts;
+    opts.program = jk_binary();
+    opts.args.reserve(user_args.size());
     for (std::string_view arg : user_args) {
-        storage.emplace_back(arg);
+        opts.args.emplace_back(arg);
     }
+    opts.in = proc::stdio::pipe;
+    opts.out = proc::stdio::pipe;
+    opts.err = proc::stdio::pipe;
 
-    std::vector<char *> argv;
-    argv.reserve(storage.size());
-    for (std::string &arg : storage) {
-        argv.push_back(arg.data());
+    auto res = proc::run(std::move(opts), stdin_data);
+    if (!res) {
+        throw std::runtime_error("failed to spawn jk binary");
     }
-
-    std::fflush(stdout);
-    int pipefd[2]{-1, -1};
-    int saved_stdout = -1;
-    const bool capturing_stdout =
-      (::pipe(pipefd) == 0) && ((saved_stdout = ::dup(STDOUT_FILENO)) != -1);
-    if (capturing_stdout) {
-        ::dup2(pipefd[1], STDOUT_FILENO);
-        ::close(pipefd[1]);
-        pipefd[1] = -1;
-    }
-
-    std::ostringstream err_stream;
-    std::streambuf *old_cerr = std::cerr.rdbuf(err_stream.rdbuf());
-    int code = 0;
-
-    auto restore_streams = [&] {
-        std::cerr.rdbuf(old_cerr);
-        if (capturing_stdout) {
-            std::fflush(stdout);
-            ::dup2(saved_stdout, STDOUT_FILENO);
-            ::close(saved_stdout);
-            saved_stdout = -1;
-        }
+    return CliResult{
+      .exit_code = res->status.code,
+      .out = std::move(res->out),
+      .err = std::move(res->err),
     };
-
-    try {
-        code = jsonkit::cli::run(static_cast<int>(argv.size()), argv.data());
-    } catch (...) {
-        restore_streams();
-        if (pipefd[0] != -1) {
-            ::close(pipefd[0]);
-        }
-        throw;
-    }
-    restore_streams();
-
-    std::string captured_out;
-    if (capturing_stdout) {
-        char buf[512];
-        ssize_t n = 0;
-        while ((n = ::read(pipefd[0], buf, sizeof(buf))) > 0) {
-            captured_out.append(buf, static_cast<std::size_t>(n));
-        }
-        ::close(pipefd[0]);
-    }
-
-    return CliResult{.exit_code = code,
-                     .out = std::move(captured_out),
-                     .err = err_stream.str()};
 }
 
 class TempJsonFile {
@@ -130,6 +95,13 @@ UTest cli_default_fallback{
     auto res = run_cli({tmp.path_str(), "-d", "2"});
     expect(eq(res.exit_code, 0));
     expect(res.out.contains(R"(c: String ("hello"))"));
+}};
+
+UTest cli_stdin_pipe{"stdin pipe input works without file argument", [] {
+    auto res = run_cli({"--max-items", "2"}, R"([1, 2, 3])");
+    expect(eq(res.exit_code, 0));
+    expect(res.out.contains("Array [3 items]"));
+    expect(res.out.contains("... (+1 more)"));
 }};
 
 UTest cli_explicit_unknown_option{

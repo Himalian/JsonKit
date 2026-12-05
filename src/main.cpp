@@ -8,6 +8,6 @@ using namespace mcpplibs;
 
 // clang-format off
 int main(int argc, char *argv[]) {
-	jsonkit::cli::run(argc, argv);
+	return jsonkit::cli::run(argc, argv);
 }
 // clang-format on
