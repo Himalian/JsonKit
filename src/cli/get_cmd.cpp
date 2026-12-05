@@ -25,16 +25,16 @@ App get_cmd() {
     // (void)app.arg("file").help("input json file").required();
     (void)app.arg("node").help("node expression");
     (void)app.action([](const ParsedArgs &p) {
-			using namespace jsonkit::query::types;
+        using namespace jsonkit::query::types;
         auto query = jsonkit::query::parse(p.positional_or(0, ".[1].args"));
         jsonkit::query::types::Query res = query.value();
         for (const auto seg : res) {
-			if(const auto* idx = std::get_if<IndexSegment>(&seg)){
-				std::println("{}",idx->index);
-			}
-			if(const auto* idx = std::get_if<KeySegment>(&seg)){
-				std::println("{}",idx->key);
-			}
+            if (const auto *idx = std::get_if<IndexSegment>(&seg)) {
+                std::println("{}", idx->index);
+            }
+            if (const auto *idx = std::get_if<KeySegment>(&seg)) {
+                std::println("{}", idx->key);
+            }
         }
     });
     return app;
