@@ -64,7 +64,7 @@ namespace = "mcpplibs"
 version = "0.26.1"
 source  = "index+mcpplibs@0.26.1"
 hash    = "fnv1a:5ff41e0772150b66"
-targets = ["aarch64-freebsd"]
+targets = ["aarch64-freebsd", "x86_64-linux-gnu"]
 
 [package."openkal-linux"]
 namespace = "mcpplibs"

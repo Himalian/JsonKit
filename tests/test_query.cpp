@@ -4,8 +4,21 @@ import jsonkit;
 
 import mcpplibs.mtest;
 
-using namespace mcpplibs::mtest;
+// using namespace mcpplibs::mtest;
+using mcpplibs::mtest::eq;
+using mcpplibs::mtest::expect;
+using mcpplibs::mtest::UTest;
 using namespace jsonkit;
+
+UTest test_root_node{"root node . returns empty result", []() {
+    std::string node = ".";
+    auto parsed = query::parse(node);
+    expect(parsed.has_value());
+    query::types::Query res = parsed.value();
+    expect(eq(res.size(), 0));
+    auto empty_query = query::types::Query{};
+    expect(eq(res, empty_query));
+}};
 
 UTest test_parse_index{"Index expression", []() {
     std::string node = ".[2]";
@@ -37,4 +50,18 @@ UTest test_parse_key{"Key expression", []() {
     const auto *idx = std::get_if<query::types::KeySegment>(&res[0]);
     expect(idx != nullptr);
     expect(eq(idx->key, "arguments"));
+}};
+
+UTest test_combination{"keys and index combination", []() {
+    std::string node = ".first[1].third";
+    auto parsed = query::parse(node);
+
+    const query::types::Query &res = parsed.value();
+    expect(res.size() == 3);
+    const auto *first = std::get_if<query::types::KeySegment>(&res[0]);
+    const auto *second = std::get_if<query::types::IndexSegment>(&res[1]);
+    const auto *third = std::get_if<query::types::KeySegment>(&res[2]);
+    expect(eq(first->key, "first"));
+    expect(eq(second->index, 1));
+    expect(eq(third->key, "third"));
 }};
