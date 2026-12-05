@@ -1,7 +1,7 @@
 [package]
 name = "jk"
 version = "0.1.0"
-standard = "c++26"
+standard = "c++23"
 description = "A modular C++23 package"
 license = "Apache-2.0"
 
