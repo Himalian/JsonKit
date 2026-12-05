@@ -2,7 +2,6 @@ module;
 
 export module jsonkit:query;
 import std;
-import jsonkit;
 
 namespace jsonkit::query::rules {}
 export namespace jsonkit::query::types {
