@@ -1,0 +1,6 @@
+[submodule "third_party/lexy"]
+	path = third_party/lexy
+	url = https://github.com/foonathan/lexy
+[submodule "third_party/GSL"]
+	path = third_party/GSL
+	url = https://github.com/microsoft/GSL
