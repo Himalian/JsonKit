@@ -7,6 +7,7 @@ import mcpplibs.mtest;
 // using namespace mcpplibs::mtest;
 using mcpplibs::mtest::eq;
 using mcpplibs::mtest::expect;
+using mcpplibs::mtest::fatal;
 using mcpplibs::mtest::UTest;
 using namespace jsonkit;
 
@@ -20,13 +21,10 @@ UTest test_root_node{"root node . returns empty result", []() {
     expect(eq(res, empty_query));
 }};
 
-UTest test_parse_index{"Index expression", []() {
+UTest test_parse_index{"index expression only: .[2]", []() {
     std::string node = ".[2]";
     auto parsed = query::parse(node);
-    expect(parsed.has_value());
-    if (!parsed.has_value()) {
-        return;
-    }
+    expect(fatal(parsed.has_value()));
 
     const query::types::Query &res = parsed.value();
     expect(eq(res.size(), std::size_t{1}));
@@ -35,24 +33,22 @@ UTest test_parse_index{"Index expression", []() {
     }
 
     const auto *idx = std::get_if<query::types::IndexSegment>(&res[0]);
-    expect(idx != nullptr);
-    if (idx != nullptr) {
-        expect(eq(idx->index, std::size_t{2}));
-    }
+    expect(fatal(idx != nullptr));
+    expect(eq(idx->index, std::size_t{2}));
 }};
 
-UTest test_parse_key{"Key expression", []() {
+UTest test_parse_key{"key expression only: .arguments", []() {
     std::string node = ".arguments";
     auto parsed = query::parse(node);
 
     const query::types::Query &res = parsed.value();
 
     const auto *idx = std::get_if<query::types::KeySegment>(&res[0]);
-    expect(idx != nullptr);
+    expect(fatal((idx != nullptr)));
     expect(eq(idx->key, "arguments"));
 }};
 
-UTest test_combination{"keys and index combination", []() {
+UTest test_combination{"keys and index combination: .first[1].third", []() {
     std::string node = ".first[1].third";
     auto parsed = query::parse(node);
 
