@@ -41,11 +41,31 @@ UTest test_parse_key{"key expression only: .arguments", []() {
     std::string node = ".arguments";
     auto parsed = query::parse(node);
 
+    expect(fatal(parsed.has_value()));
+
     const query::types::Query &res = parsed.value();
 
     const auto *idx = std::get_if<query::types::KeySegment>(&res[0]);
     expect(fatal((idx != nullptr)));
     expect(eq(idx->key, "arguments"));
+}};
+
+UTest test_parse_number_only_keys{"key only have numbers", []() {
+    std::string node = ".123.456";
+    const auto parsed = query::parse(node);
+    expect(fatal(parsed.has_value()));
+    const query::types::Query &res = parsed.value();
+    for (auto [i, seg] : std::views::enumerate(res)) {
+        const auto *idx = std::get_if<query::types::KeySegment>(&seg);
+        switch (i) {
+        case 0:
+            expect(eq(idx->key, "123"));
+            break;
+        case 1:
+            expect(eq(idx->key, "456"));
+            break;
+        }
+    }
 }};
 
 UTest test_combination{"keys and index combination: .first[1].third", []() {

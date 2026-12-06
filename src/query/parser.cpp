@@ -19,9 +19,9 @@ struct index_rule {
 };
 
 // e.g. arguments
-struct ident_rule {
-    static constexpr auto rule = dsl::identifier(
-      dsl::ascii::alpha_underscore, dsl::ascii::alpha_digit_underscore);
+struct identifier_rule {
+    static constexpr auto rule =
+      dsl::identifier(dsl::ascii::alpha_digit_underscore);
     static constexpr auto value =
       lexy::as_string<std::string, lexy::utf8_char_encoding>
       | lexy::construct<KeySegment>;
@@ -29,7 +29,7 @@ struct ident_rule {
 
 // e.g. <node>.arguments
 struct key_rule {
-    static constexpr auto rule = dsl::period >> dsl::p<ident_rule>;
+    static constexpr auto rule = dsl::period >> dsl::p<identifier_rule>;
     static constexpr auto value = lexy::forward<KeySegment>;
 };
 
@@ -42,11 +42,11 @@ struct tail_rule {
 };
 
 struct node_rule {
-    static constexpr auto rule =
-      dsl::period >> ((dsl::peek(dsl::lit_c<'['>) >> dsl::p<tail_rule>)
-                      | (dsl::peek(dsl::ascii::alpha_underscore)
-                         >> (dsl::p<ident_rule> + dsl::opt(dsl::p<tail_rule>)))
-                      | dsl::eof)
+    static constexpr auto rule = dsl::period
+      >> ((dsl::peek(dsl::lit_c<'['>) >> dsl::p<tail_rule>)
+          | (dsl::peek(dsl::ascii::alpha_digit_underscore)
+             >> (dsl::p<identifier_rule> + dsl::opt(dsl::p<tail_rule>)))
+          | dsl::eof)
         + dsl::eof;
     static constexpr auto value = lexy::callback<Query>([]() {
         return Query{};
