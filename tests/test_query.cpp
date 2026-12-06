@@ -68,6 +68,29 @@ UTest test_parse_number_only_keys{"key only have numbers", []() {
     }
 }};
 
+UTest test_parse_number_and_letters_mixed_keys{
+  "can parse keys mixed with numbers and letters", []() {
+    const std::string node = ".1a.2b.3c";
+    const auto parsed = query::parse(node);
+    expect(fatal(parsed.has_value()));
+    const auto &res = parsed.value();
+
+    for (const auto [i, seg] : std::views::enumerate(res)) {
+        const auto *idx = std::get_if<query::types::KeySegment>(&seg);
+        switch (i) {
+        case 0:
+            expect(eq(idx->key, "1a"));
+            break;
+        case 1:
+            expect(eq(idx->key, "2b"));
+            break;
+        case 2:
+            expect(eq(idx->key, "3c"));
+            break;
+        }
+    }
+}};
+
 UTest test_combination{"keys and index combination: .first[1].third", []() {
     std::string node = ".first[1].third";
     auto parsed = query::parse(node);
