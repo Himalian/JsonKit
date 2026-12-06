@@ -61,17 +61,15 @@ targets = ["aarch64-freebsd", "aarch64-macos-musl", "x86_64-linux-gnu", "x86_64-
 
 [package."openkal"]
 namespace = "mcpplibs"
-version = "0.26.1"
-source  = "index+mcpplibs@0.26.1"
-hash    = "fnv1a:5ff41e0772150b66"
-targets = ["aarch64-freebsd", "x86_64-linux-gnu"]
+version = "0.26.2"
+source  = "index+mcpplibs@0.26.2"
+hash    = "fnv1a:5ff41d07721509b3"
 
 [package."openkal-linux"]
 namespace = "mcpplibs"
-version = "0.27.3"
-source  = "index+mcpplibs@0.27.3"
-hash    = "fnv1a:4694793324a90732"
-targets = ["aarch64-freebsd", "aarch64-macos-musl", "x86_64-linux-gnu"]
+version = "0.27.4"
+source  = "index+mcpplibs@0.27.4"
+hash    = "fnv1a:4694743324a8feb3"
 
 [package."openkal-llvm-runtime"]
 namespace = "mcpplibs"
