@@ -5,7 +5,7 @@ import std;
 import nlohmann.json;
 
 namespace jsonkit::query {
-std::expected<const nlohmann::json *, types::EvalError>
+std::expected<const nlohmann::json, types::EvalError>
 eval(const nlohmann::json &root, const types::Query &query) {
     return std::unexpected(types::EvalError{
       .message = "not implemented",

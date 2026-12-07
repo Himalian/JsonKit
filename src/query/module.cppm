@@ -12,6 +12,6 @@ parse(std::string_view node_expr);
 export namespace jsonkit::query {
 using parser::parse;
 using types::EvalError;
-std::expected<const nlohmann::json *, types::EvalError>
+std::expected<const nlohmann::json, types::EvalError>
 eval(const nlohmann::json &root, const types::Query &query);
 } // namespace jsonkit::query
