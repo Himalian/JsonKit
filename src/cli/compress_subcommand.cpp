@@ -20,8 +20,14 @@ int action(const ParsedArgs &p) {
         const auto json = nlohmann::json::parse(*res);
         std::println("{}", json.dump());
     } else {
-        std::visit(overloaded{[](const FileNotFoundError &err) {},
-                              [](const ReadError &err) {}},
+        std::visit(overloaded{[](const FileNotFoundError &err) {
+            std::println("{}", err.message);
+            return 1;
+        },
+                              [](const ReadError &err) {
+            std::println("{}", err.message);
+            return 1;
+        }},
                    res.error());
     }
 

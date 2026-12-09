@@ -22,7 +22,8 @@ read_file(std::string_view file_path) {
     const auto path = std::filesystem::path(file_path);
     if (!std::filesystem::exists(path)) {
         return std::unexpected<FileNotFoundError>(FileNotFoundError{
-          path.string(), std::format("file {} not found", path.string())});
+          path.string(),
+          std::format("error: file {} not found", path.string())});
     }
 
     std::ifstream f_stream{path, std::ios::binary};

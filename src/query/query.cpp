@@ -25,10 +25,10 @@ eval(const nlohmann::json &root, const types::Query &query) {
             cur = &(*it);
         } else if (const auto *index = std::get_if<IndexSegment>(&seg)) {
             if (cur->is_object()) {
-                return std::unexpected<EvalError>(
-                  EvalError{.message = std::format("cannot access {} on {}",
-                                                   key->key, cur->type_name()),
-                            .segment_index = step});
+                return std::unexpected<EvalError>(EvalError{
+                  .message = std::format("cannot access {} on {}", index->index,
+                                         cur->type_name()),
+                  .segment_index = step});
             }
             cur = &(*cur)[index->index];
         }
