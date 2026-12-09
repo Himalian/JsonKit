@@ -2,6 +2,7 @@ module;
 
 module jsonkit:utils;
 import std;
+import mcpplibs.os.terminal;
 
 namespace jsonkit::utils {
 struct ReadError {
@@ -39,6 +40,22 @@ read_file(std::string_view file_path) {
         return static_cast<std::size_t>(f_stream.gcount());
     });
     return out;
+}
+
+std::expected<std::string, ReadError> read_from_stdin() {
+    std::ostringstream out;
+    out << std::cin.rdbuf();
+    if (!out) {
+        return std::unexpected<ReadError>(ReadError{});
+    }
+    return std::move(out).str();
+}
+
+/// @description check if the program receives input from stdin
+bool has_stdin_input() {
+    namespace term = mcpplibs::os::terminal;
+    bool stdin_is_tty = term::interactive(term::stream::in);
+    return !stdin_is_tty;
 }
 
 /// Reads raw JSON text from a file path or falls back to standard input.

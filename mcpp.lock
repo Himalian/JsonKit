@@ -64,12 +64,14 @@ namespace = "mcpplibs"
 version = "0.26.2"
 source  = "index+mcpplibs@0.26.2"
 hash    = "fnv1a:5ff41d07721509b3"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
 [package."openkal-linux"]
 namespace = "mcpplibs"
 version = "0.27.4"
 source  = "index+mcpplibs@0.27.4"
 hash    = "fnv1a:4694743324a8feb3"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
 
 [package."openkal-llvm-runtime"]
 namespace = "mcpplibs"
@@ -111,12 +113,27 @@ hash    = "fnv1a:29b9da73d7e5c1f1"
 origin  = "platform"
 targets = ["aarch64-macos-musl"]
 
-[package."os"]
+[package."openkal-windows"]
+namespace = "mcpplibs"
+version = "0.23.4"
+source  = "index+mcpplibs@0.23.4"
+hash    = "fnv1a:af8c402396afee26"
+targets = ["x86_64-windows-gnu"]
+
+[package."mcpplibs.os"]
+namespace = "mcpplibs"
+version = "0.4.10"
+source  = "index+mcpplibs@0.4.10"
+hash    = "fnv1a:3a846750203eba8c"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
+
+[package."mcpplibs.os+b4d2fe1fa9293"]
 namespace = "mcpplibs"
 version = "0.4.5"
 source  = "index+mcpplibs@0.4.5"
-hash    = "fnv1a:1f6e11a858876b78"
-targets = ["aarch64-freebsd", "aarch64-macos-musl", "x86_64-linux-gnu", "x86_64-windows-gnu", "x86_64-windows-msvc"]
+hash    = "fnv1a:c06e45a4f73f16a8"
+targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
+programs = ["build:jk@0.1.0"]
 
 [package."nlohmann.json"]
 namespace = "nlohmann"
