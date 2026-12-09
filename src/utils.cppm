@@ -13,6 +13,10 @@ struct FileNotFoundError {
     std::string message;
 };
 
+template <class... Ts> struct overloaded : Ts... {
+    using Ts::operator()...;
+};
+
 std::expected<std::string, std::variant<FileNotFoundError, ReadError>>
 read_file(std::string_view file_path) {
     const auto path = std::filesystem::path(file_path);
