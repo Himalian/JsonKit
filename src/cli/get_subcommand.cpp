@@ -11,25 +11,40 @@ import :query;
 using namespace mcpplibs::cmdline;
 namespace jsonkit::cli {
 namespace {
-void action(const ParsedArgs &p) {
-    using namespace jsonkit::query::types;
-    const auto json_path = p.positional_or(0, "-");
-    const std::string raw_json = jsonkit::utils::read_raw_input(json_path);
+int action(const ParsedArgs &p) {
+    const InputTarget target = resolve_target(p);
+    if (target.file_path == "-" && jsonkit::utils::is_stdin_tty()) {
+        std::println(std::cerr, "jk: missing input file or stdin pipe");
+        return 2;
+    }
 
-    const nlohmann::json root_json = nlohmann::json::parse(raw_json);
-    auto query = jsonkit::query::parse(p.positional_or(1, "."));
-    jsonkit::query::types::Query res = query.value();
+    const auto root_json = load_json_input(target.file_path);
+    if (!root_json) {
+        std::println(std::cerr, "{}", root_json.error());
+        return 1;
+    }
 
-    auto result = jsonkit::query::eval(root_json, *query);
+    const auto query = jsonkit::query::parse(target.query_expr);
+    if (!query) {
+        std::println(std::cerr, "jk: {}", query.error().message);
+        return 1;
+    }
+
+    const auto result = jsonkit::query::eval(*root_json, *query);
+    if (!result) {
+        std::println(std::cerr, "jk: {}", result.error().message);
+        return 1;
+    }
 
     std::println("{}", result->dump());
+    return 0;
 }
 } // namespace
 App get_cmd() {
     auto app = App("get").description("get json node value");
-    (void)app.arg("file").help("input json file");
-    (void)app.arg("node").help("node expression").required();
-    (void)app.action([](const ParsedArgs &p) { action(p); });
+    (void)app.arg("file").help("input json file (or '-' for stdin)");
+    (void)app.arg("query").help("node query expression (default: '.')");
+    (void)app.action([](const ParsedArgs &p) { return action(p); });
     return app;
 }
 } // namespace jsonkit::cli
