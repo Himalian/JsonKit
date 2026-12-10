@@ -10,34 +10,28 @@ import nlohmann.json;
 
 namespace jsonkit::cli {
 using namespace mcpplibs::cmdline;
-using namespace jsonkit::utils;
-using jsonkit::utils::overloaded;
 namespace {
 int action(const ParsedArgs &p) {
-    std::string file_path = p.positional_or(0, "");
-    const auto res = read_file(file_path);
-    if (res) {
-        const auto json = nlohmann::json::parse(*res);
-        std::println("{}", json.dump());
-    } else {
-        std::visit(overloaded{[](const FileNotFoundError &err) {
-            std::println("{}", err.message);
-            return 1;
-        },
-                              [](const ReadError &err) {
-            std::println("{}", err.message);
-            return 1;
-        }},
-                   res.error());
+    const std::string file_path = std::string{p.positional_or(0, "-")};
+    if (file_path == "-" && jsonkit::utils::is_stdin_tty()) {
+        std::println(std::cerr, "jk: missing input file or stdin pipe");
+        return 2;
     }
 
+    const auto json = load_json_input(file_path);
+    if (!json) {
+        std::println(std::cerr, "{}", json.error());
+        return 1;
+    }
+
+    std::println("{}", json->dump());
     return 0;
 }
 } // namespace
 App compress_subcommand() {
-    auto app = App("compress").option("file").action([](const ParsedArgs &p) {
-        return action(p);
-    });
+    auto app = App("compress").description("compress json into compact form");
+    (void)app.arg("file").help("input json file (or '-' for stdin)");
+    (void)app.action([](const ParsedArgs &p) { return action(p); });
     return app;
 }
 } // namespace jsonkit::cli
