@@ -32,14 +32,6 @@ bool looks_like_query(std::string_view arg) {
 }
 
 InputTarget resolve_target(const ParsedArgs &p) {
-    if (auto opt_file = p.value("file"); opt_file && !opt_file->empty()) {
-        const auto pos0 = p.positional(0);
-        return InputTarget{
-          .file_path = std::string{*opt_file},
-          .query_expr = pos0.empty() ? std::string{"."} : std::string{pos0},
-        };
-    }
-
     const auto pos0 = p.positional(0);
     const auto pos1 = p.positional(1);
 

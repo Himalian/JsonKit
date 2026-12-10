@@ -71,3 +71,52 @@ UTest cli_fallback_unknown_option{
     expect(res.err.contains("jk: see 'jk --help'"));
     expect(!res.err.contains("inspect: "));
 }};
+
+UTest cli_inspect_file_with_query{
+  "inspect file with query prints queried node only", [] {
+    TempJsonFile tmp("jsonkit_test_query.json",
+                     R"([{"name": "alpha"}, {"name": "beta"}])");
+    auto res = run_cli({"inspect", tmp.path_str(), ".[0]"});
+    expect(eq(res.exit_code, 0));
+    expect(res.out.contains("Input file: "));
+    expect(res.out.contains(R"(name: String ("alpha"))"));
+    expect(!res.out.contains("Array [2 items]"));
+}};
+
+UTest cli_inspect_stdin_with_query{
+  "inspect stdin with query omits Input file banner", [] {
+    auto res = run_cli({"inspect", ".[1]"},
+                       R"([{"name": "alpha"}, {"name": "beta"}])");
+    expect(eq(res.exit_code, 0));
+    expect(!res.out.contains("Input file:"));
+    expect(res.out.contains(R"(name: String ("beta"))"));
+}};
+
+UTest cli_inspect_invalid_query{
+  "inspect with invalid query returns 1 and writes error to stderr", [] {
+    TempJsonFile tmp("jsonkit_test_bad_query.json", R"({"a": 1})");
+    auto res = run_cli({"inspect", tmp.path_str(), "bad..query"});
+    expect(eq(res.exit_code, 1));
+    expect(res.err.contains("invalid query expression"));
+}};
+
+UTest cli_inspect_missing_key{
+  "inspect with missing key returns 1 and writes error to stderr", [] {
+    auto res = run_cli({"inspect", ".missing"}, R"({"a": 1})");
+    expect(eq(res.exit_code, 1));
+    expect(res.err.contains("missing"));
+}};
+
+UTest cli_inspect_invalid_json{
+  "inspect with invalid json returns 1 without aborting", [] {
+    auto res = run_cli({"inspect"}, "{not valid json");
+    expect(eq(res.exit_code, 1));
+    expect(res.err.contains("invalid json"));
+}};
+
+UTest cli_inspect_missing_file{
+  "inspect with nonexistent file returns 1 and writes error to stderr", [] {
+    auto res = run_cli({"inspect", "/tmp/jsonkit_does_not_exist_12345.json"});
+    expect(eq(res.exit_code, 1));
+    expect(res.err.contains("not found"));
+}};

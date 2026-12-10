@@ -11,37 +11,55 @@ using namespace mcpplibs::cmdline;
 
 namespace jsonkit::cli {
 namespace {
-void inspect_cmd_action(const ParsedArgs &p) {
-    auto depth = p.value_as<std::size_t>("depth");
-    auto max_items = p.value_as<std::size_t>("max-items");
-    auto indent_width = p.value_as<std::size_t>("indent-width");
-    jsonkit::inspect::FormatOptions options{};
-    if (max_items) {
-        options.max_items = *max_items;
-    }
-    if (depth) {
-        options.max_depth = *depth;
-    }
-    if (indent_width) {
-        options.indent_width = *indent_width;
+
+int inspect_cmd_action(const ParsedArgs &p) {
+    using namespace jsonkit::inspect;
+    constexpr FormatOptions defaultOpts{};
+    FormatOptions options = {
+      .max_depth =
+        p.value_as<std::size_t>("depth").value_or(defaultOpts.max_depth),
+      .indent_width = p.value_as<std::size_t>("indent-width")
+                        .value_or(defaultOpts.indent_width),
+      .max_items =
+        p.value_as<std::size_t>("max-items").value_or(defaultOpts.max_items),
+    };
+
+    const InputTarget target = resolve_target(p);
+    if (target.file_path == "-" && jsonkit::utils::is_stdin_tty()) {
+        std::println(std::cerr, "jk: missing input file or stdin pipe");
+        return 2;
     }
 
-    std::string file_path =
-      std::string{p.value("file").value_or(p.positional_or(0, "-"))};
-
-    std::string input_json = jsonkit::utils::read_raw_input(file_path);
-
-    auto parsed_json = nlohmann::json::parse(input_json);
-
-    if (file_path != "-") {
-        std::println("Input file: {}", file_path);
+    const auto json = load_json_input(target.file_path);
+    if (!json) {
+        std::println(std::cerr, "{}", json.error());
+        return 1;
     }
-    jsonkit::inspect::print(parsed_json, options);
+
+    const auto query = jsonkit::query::parse(target.query_expr);
+    if (!query) {
+        std::println(std::cerr, "jk: {}", query.error().message);
+        return 1;
+    }
+
+    const auto ret = jsonkit::query::eval(*json, *query);
+    if (!ret) {
+        std::println(std::cerr, "jk: {}", ret.error().message);
+        return 1;
+    }
+
+    if (target.file_path != "-") {
+        std::println("Input file: {}", target.file_path);
+    }
+    jsonkit::inspect::print(*ret, options);
+    return 0;
 }
 } // namespace
 
 mcpplibs::cmdline::App inspect_subcommand() {
     auto app = mcpplibs::cmdline::App("inspect");
+    (void)app.arg("file").help("input json file (or '-' for stdin)");
+    (void)app.arg("query").help("node query expression (default: '.')");
 
     app.option("max-items")
       .help("max items to show")
@@ -55,8 +73,9 @@ mcpplibs::cmdline::App inspect_subcommand() {
 
     app.option("indent-width").value_name("number").value_type<std::size_t>();
 
-    (void)app.action(
-      [](const mcpplibs::cmdline::ParsedArgs &p) { inspect_cmd_action(p); });
+    (void)app.action([](const mcpplibs::cmdline::ParsedArgs &p) {
+        return inspect_cmd_action(p);
+    });
     return app;
 }
 } // namespace jsonkit::cli
