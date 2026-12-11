@@ -1,5 +1,39 @@
 {
   "nodes": {
+    "gsl": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796327129,
+        "narHash": "sha256-eaAVqNGwm4kouvUs2oU16zoYBfyDdb+p4jK/YWHFGrA=",
+        "owner": "microsoft",
+        "repo": "GSL",
+        "rev": "34fc1fbabd64fa702013ec34322a1dca4923232f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "microsoft",
+        "repo": "GSL",
+        "rev": "34fc1fbabd64fa702013ec34322a1dca4923232f",
+        "type": "github"
+      }
+    },
+    "lexy": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796060288,
+        "narHash": "sha256-9awY/eDUPV91d3sR6p/qVfyeHmLsD5jtJavXJ2Yg+1U=",
+        "owner": "foonathan",
+        "repo": "lexy",
+        "rev": "1d76d658e5b1bc8ee3ce0f505d51ef6694183ac6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "foonathan",
+        "repo": "lexy",
+        "rev": "1d76d658e5b1bc8ee3ce0f505d51ef6694183ac6",
+        "type": "github"
+      }
+    },
     "mcpp": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -49,6 +83,8 @@
     },
     "root": {
       "inputs": {
+        "gsl": "gsl",
+        "lexy": "lexy",
         "mcpp": "mcpp",
         "nixpkgs": "nixpkgs_2"
       }

@@ -2,9 +2,16 @@
   description = "JsonKit (jk) — a modular C++23 JSON inspector CLI";
 
   inputs = {
-    self.submodules = true;
     nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
     mcpp.url = "github:mcpp-community/nix-mcpp";
+    lexy = {
+      url = "github:foonathan/lexy/1d76d658e5b1bc8ee3ce0f505d51ef6694183ac6";
+      flake = false;
+    };
+    gsl = {
+      url = "github:microsoft/GSL/34fc1fbabd64fa702013ec34322a1dca4923232f";
+      flake = false;
+    };
   };
 
   outputs =
@@ -12,6 +19,8 @@
       self,
       nixpkgs,
       mcpp,
+      lexy,
+      gsl,
     }:
     let
       systems = [ "x86_64-linux" ];
@@ -154,6 +163,11 @@
 
             configurePhase = ''
               runHook preConfigure
+
+              rm -rf third_party/lexy third_party/GSL
+              mkdir -p third_party
+              ln -s "${lexy}" third_party/lexy
+              ln -s "${gsl}" third_party/GSL
 
               export HOME="/build/mcpp-home"
               mkdir -p "$HOME"
