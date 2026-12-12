@@ -58,7 +58,7 @@ jobs:
           mcpp self config --mirror GLOBAL
 
       - name: Test JsonKit
-        if: inputs.run-tests != false && matrix.can_test
+        if: (inputs.run-tests == null || inputs.run-tests) && matrix.can_test
         run: mcpp test --target ${{ matrix.target }} --profile release
 
 

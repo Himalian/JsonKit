@@ -38,6 +38,8 @@ CliResult run_cli(std::initializer_list<std::string_view> user_args,
     if (!res) {
         throw std::runtime_error("failed to spawn jk binary");
     }
+    std::erase(res->out, '\r');
+    std::erase(res->err, '\r');
     return CliResult{
       .exit_code = res->status.code,
       .out = std::move(res->out),
@@ -49,7 +51,7 @@ class TempJsonFile {
   public:
     TempJsonFile(std::string_view name, std::string_view content)
         : path_(std::filesystem::temp_directory_path() / name) {
-        std::ofstream out(path_);
+        std::ofstream out(path_, std::ios::binary);
         out << content;
     }
 
