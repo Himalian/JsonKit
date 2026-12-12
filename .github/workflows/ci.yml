@@ -1,9 +1,9 @@
 name: Build and Pack JsonKit package
 
 on:
-  push: 
+  push:
     branches: [main]
-  pull_request: 
+  pull_request:
   workflow_call:
     inputs:
       run-tests:
@@ -11,6 +11,26 @@ on:
         default: true
 
 jobs:
+  format:
+    name: Check formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-format
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: "latest-known"
+          require-checksums: true
+
+      - name: Check editorconfig
+        uses: editorconfig-checker/action-editorconfig-checker@main
+
+      - name: Check C++ formatting
+        run: |
+          uv tool install clang-format==21.1.0
+          find src tests -type f \( -name '*.cpp' -o -name '*.cppm' -o -name '*.hpp' -o -name '*.h' \) \
+            -exec clang-format --dry-run --Werror {} +
   test:
     name: Run tests
     strategy:
