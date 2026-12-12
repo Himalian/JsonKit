@@ -29,6 +29,12 @@ hash    = "fnv1a:44a30e7e4403e477"
 origin  = "platform"
 targets = ["aarch64-macos-musl"]
 
+[package."fmtlib.fmt"]
+namespace = "fmtlib"
+version = "12.2.1"
+source  = "index+fmtlib@12.2.1"
+hash    = "fnv1a:adb34e75d0a603fe"
+
 [package."mcpp.platforms"]
 namespace = "mcpp"
 version = "0.2.1"
@@ -61,17 +67,15 @@ targets = ["aarch64-freebsd", "aarch64-macos-musl", "x86_64-linux-gnu", "x86_64-
 
 [package."openkal"]
 namespace = "mcpplibs"
-version = "0.26.2"
-source  = "index+mcpplibs@0.26.2"
-hash    = "fnv1a:5ff41d07721509b3"
-targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
+version = "0.26.4"
+source  = "index+mcpplibs@0.26.4"
+hash    = "fnv1a:5ff42307721513e5"
 
 [package."openkal-linux"]
 namespace = "mcpplibs"
-version = "0.27.4"
-source  = "index+mcpplibs@0.27.4"
-hash    = "fnv1a:4694743324a8feb3"
-targets = ["x86_64-linux-gnu", "x86_64-windows-gnu"]
+version = "0.27.6"
+source  = "index+mcpplibs@0.27.6"
+hash    = "fnv1a:4694763324a90219"
 
 [package."openkal-llvm-runtime"]
 namespace = "mcpplibs"

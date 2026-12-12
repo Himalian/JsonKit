@@ -53,8 +53,7 @@
 
             outputHashMode = "recursive";
             outputHashAlgo = "sha256";
-            # Update via: nix build .#default.mcppToolchain
-            outputHash = "sha256-elF0aoEtqOcgMOrMNPaLzY+BgOY27klPMl82dC9Dezo=";
+            outputHash = "sha256-YPQCWBd7fEaFbUzl0m3IGKZVSMmWYN7c0MScV2h+184=";
 
             buildPhase = ''
               export HOME="/build/mcpp-home"
@@ -109,7 +108,7 @@
             outputHashMode = "recursive";
             outputHashAlgo = "sha256";
             # Update via: nix build .#default.mcppDeps
-            outputHash = "sha256-aC7WiuE2aI0oPfimrSZRP8wZMlGPISmpSPEhebLhfuU=";
+            outputHash = "sha256-MdGm+P4Dr/RT0C/ZcdmyE2YoQJhzlrw02VmjD361Ies=";
 
             buildPhase = ''
               export HOME="/build/mcpp-home"
@@ -184,7 +183,7 @@
             buildPhase = ''
               runHook preBuild
 
-              mcpp pack --target ${targetTriple} --pkg-format dir --offline
+              mcpp pack --offline --release --target ${targetTriple} --pkg-format dir
 
               runHook postBuild
             '';
