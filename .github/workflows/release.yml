@@ -1,0 +1,44 @@
+permissions:
+  contents: write
+
+on:
+  push:
+    tags:
+      - 'v*'
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  pack:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: [pack]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create Official Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" artifacts/* \
+            --title "${{ github.ref_name }}" \
+            --generate-release-notes
+
+      - name: Update Nightly Release
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete nightly --yes --cleanup-tag || true
+          gh release create nightly artifacts/* \
+            --title "Nightly (${{ github.sha }})" \
+            --notes "Automated nightly build from \`${{ github.sha }}\`." \
+            --prerelease

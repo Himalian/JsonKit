@@ -1,0 +1,120 @@
+name: Build and Pack JsonKit package
+
+on:
+  push: 
+    branches: [main]
+  pull_request: 
+  workflow_call:
+    inputs:
+      run-tests:
+        type: boolean
+        default: true
+
+jobs:
+  test:
+    name: Run tests
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux-gnu
+            can_test: true
+          - os: windows-latest
+            target: x86_64-windows-msvc
+            can_test: true
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            can_test: true
+
+    runs-on: ${{ matrix.os }}
+    env:
+      XLINGS_NON_INTERACTIVE: '1'
+      XLINGS_MIRROR_FALLBACK: 'off'
+      XLINGS_ADAPTIVE_MIRROR: 'off'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache mcpp
+        uses: actions/cache@v4
+        with:
+          path: ~/.mcpp
+          key: mcpp-home-${{ runner.os }}-${{ matrix.target }}-${{ hashFiles('mcpp.toml', 'mcpp.lock') }}
+          restore-keys: |
+            mcpp-home-${{ runner.os }}-${{ matrix.target }}-
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest-known"
+          require-checksums: true
+
+      - name: Install and configure mcpp
+        run: |
+          uv tool install mcpp-bin
+          mcpp self config --mirror GLOBAL
+
+      - name: Test JsonKit
+        if: inputs.run-tests != false && matrix.can_test
+        run: mcpp test --target ${{ matrix.target }} --profile release
+
+
+  build:
+    needs: [test]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-linux-gnu
+          - os: ubuntu-latest
+            target: aarch64-linux-gnu
+          - os: windows-latest
+            target: x86_64-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+
+    runs-on: ${{ matrix.os }}
+    env:
+      XLINGS_NON_INTERACTIVE: '1'
+      XLINGS_MIRROR_FALLBACK: 'off'
+      XLINGS_ADAPTIVE_MIRROR: 'off'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache mcpp
+        uses: actions/cache@v4
+        with:
+          path: ~/.mcpp
+          key: mcpp-home-${{ runner.os }}-${{ matrix.target }}-${{ hashFiles('mcpp.toml', 'mcpp.lock') }}
+          restore-keys: |
+            mcpp-home-${{ runner.os }}-${{ matrix.target }}-
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest-known"
+          require-checksums: true
+
+      - name: Install and configure mcpp
+        run: |
+          uv tool install mcpp-bin
+          mcpp self config --mirror GLOBAL
+
+      - name: Pack JsonKit
+        run: mcpp pack --target ${{ matrix.target }} --release
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: JsonKit-${{ matrix.target }}
+          path: |
+            target/dist/jk-*.tar.gz
+            target/dist/jk-*.zip
+          if-no-files-found: error
