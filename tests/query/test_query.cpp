@@ -49,7 +49,8 @@ UTest test_eval_missing_key{"eval missing key returns EvalError", []() {
 
 UTest test_eval_index_on_non_array{"eval index on non-array returns EvalError",
                                    []() {
-    const auto root = nlohmann::json::parse(R"({"obj": {}, "str": "hi", "num": 42})");
+    const auto root =
+      nlohmann::json::parse(R"({"obj": {}, "str": "hi", "num": 42})");
 
     for (std::string_view expr : {".obj[0]", ".str[0]", ".num[0]"}) {
         const auto parsed = jsonkit::query::parse(expr);

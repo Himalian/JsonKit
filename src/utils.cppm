@@ -72,7 +72,8 @@ std::expected<std::string, ReadError> read_from_stdin() {
     return std::move(out).str();
 }
 
-/// Reads raw text from a file path, or from stdin when file_path is empty or "-".
+/// Reads raw text from a file path, or from stdin when file_path is empty or
+/// "-".
 std::expected<std::string, std::variant<FileNotFoundError, ReadError>>
 read_input(std::string_view file_path) {
     if (file_path.empty() || file_path == "-") {

@@ -67,12 +67,12 @@ load_json_input(std::string_view file_path) {
 
     const auto raw = jsonkit::utils::read_input(file_path);
     if (!raw) {
-        std::string msg = std::visit(
-          overloaded{
-            [](const FileNotFoundError &err) { return err.message; },
-            [](const ReadError &err) { return err.message; },
-          },
-          raw.error());
+        std::string msg =
+          std::visit(overloaded{
+                       [](const FileNotFoundError &err) { return err.message; },
+                       [](const ReadError &err) { return err.message; },
+                     },
+                     raw.error());
         return std::unexpected(std::move(msg));
     }
 

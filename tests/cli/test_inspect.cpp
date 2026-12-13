@@ -85,8 +85,8 @@ UTest cli_inspect_file_with_query{
 
 UTest cli_inspect_stdin_with_query{
   "inspect stdin with query omits Input file banner", [] {
-    auto res = run_cli({"inspect", ".[1]"},
-                       R"([{"name": "alpha"}, {"name": "beta"}])");
+    auto res =
+      run_cli({"inspect", ".[1]"}, R"([{"name": "alpha"}, {"name": "beta"}])");
     expect(eq(res.exit_code, 0));
     expect(!res.out.contains("Input file:"));
     expect(res.out.contains(R"(name: String ("beta"))"));

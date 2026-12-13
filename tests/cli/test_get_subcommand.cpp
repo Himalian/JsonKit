@@ -36,7 +36,9 @@ UTest test_get_stdin_default_root{
   "get from stdin omitting query defaults to root", []() {
     auto result = jsonkit::tests::run_cli({"get"}, R"({"a": 1})");
     expect(eq(result.exit_code, 0));
-    expect(eq(result.out, R"({"a":1})" "\n"));
+    expect(eq(result.out,
+              R"({"a":1})"
+              "\n"));
 }};
 
 UTest test_get_invalid_query{"get with invalid query returns 1", []() {
