@@ -1,6 +1,7 @@
 name: Release
 permissions:
   contents: write
+  actions: read
 
 on:
   push:
@@ -10,8 +11,51 @@ on:
     - cron: '0 18 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  check:
+    name: Check if release is needed
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+    steps:
+      - name: Determine whether to run
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "Triggered by ${{ github.event_name }}; running release."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          last_sha=$(gh api "repos/${{ github.repository }}/commits/nightly" --jq '.sha' 2>/dev/null || true)
+          last_conclusion=$(gh api \
+            "repos/${{ github.repository }}/actions/workflows/release.yml/runs?branch=${{ github.ref_name }}&status=completed&per_page=1" \
+            --jq '.workflow_runs[0].conclusion // ""' 2>/dev/null || true)
+
+          echo "Current SHA: ${{ github.sha }}"
+          echo "Nightly SHA: ${last_sha:-<none>}"
+          echo "Last completed run conclusion: ${last_conclusion:-<none>}"
+
+          if [ "$last_sha" != "${{ github.sha }}" ]; then
+            echo "New commits detected since last nightly release; running release."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          elif [ -n "$last_conclusion" ] && [ "$last_conclusion" != "success" ]; then
+            echo "Previous release run ended with '$last_conclusion'; retrying release."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No new commits and previous run succeeded; skipping release."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
   pack:
+    needs: [check]
+    if: needs.check.outputs.should_run == 'true'
     uses: ./.github/workflows/ci.yml
 
   release:
